@@ -104,14 +104,28 @@ or `~/.local/share/rechka/models/gigaam-v4` when `XDG_DATA_HOME` is unset.
 `RECHKA_MODEL_DIR` overrides that default; an explicit `[model].dir` in
 the configuration takes precedence over both.
 
+### Updating the installed tool
+
+From the checkout, pull the changes and reinstall the tool:
+
+```bash
+git pull --ff-only
+uv tool install --force .
+```
+
+Include any optional `--with` flags you used above; otherwise they will not
+be retained in the recreated environment. If you previously generated a
+systemd unit, run `rechka systemd install` again, then
+`systemctl --user daemon-reload`; run `systemctl --user restart rechka.service`
+after any model update. If you installed the IBus component, run `rechka im install` again
+and restart IBus as described below. These steps refresh paths that may still
+point to an older checkout-bound virtual environment.
+
 ### Upgrading from GigaAM v3
 
-Update your checkout, then reinstall the tool from that directory with
-`uv tool install --force .`. Include any optional `--with` flags you used
-above; otherwise they will not be retained in the recreated environment.
-The v4 recognizer requires new files; it cannot use the old v3 model. Run
-`rechka download` and `rechka check`, then restart the daemon if it is
-running (for a systemd user service: `systemctl --user restart rechka.service`).
+Update the installed tool as above. The v4 recognizer requires new files;
+it cannot use the old v3 model. Run `rechka download` and `rechka check`,
+then restart the daemon if it is running.
 
 - An old generated config may explicitly pin the former `[download]` pair
   `dm1sh/rechka` / `model-gigaam-v3`. That **exact pair** is mapped to the
