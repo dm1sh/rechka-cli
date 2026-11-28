@@ -161,7 +161,7 @@ def run(cfg: Config, *, exec_by_ibus: bool = False) -> int:
         IBus.EngineDesc.new(
             _ENGINE_NAME,
             "Rechka",
-            "Rechka offline voice dictation (Russian)",
+            "Rechka offline voice dictation (Russian and English)",
             "ru",
             "MIT",
             "Rechka",

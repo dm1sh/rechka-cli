@@ -201,7 +201,7 @@ def component_xml(exec_command: str) -> str:
     <engine>
       <name>{IBUS_ENGINE_NAME}</name>
       <longname>Rechka</longname>
-      <description>Rechka offline voice dictation (Russian)</description>
+      <description>Rechka offline voice dictation (Russian and English)</description>
       <language>ru</language>
       <license>MIT</license>
       <author>Rechka</author>

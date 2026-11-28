@@ -1,7 +1,7 @@
 [project]
 name = "rechka-cli"
 version = "0.1.0"
-description = "Offline Russian speech recognition for Linux (GigaAM v4 + sherpa-onnx) with stdout/file/IM output"
+description = "Offline Russian and English speech recognition for Linux (GigaAM v4 + sherpa-onnx) with stdout/file/IM output"
 readme = "README.md"
 requires-python = ">=3.11,<3.13"
 license = { text = "MIT" }

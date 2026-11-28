@@ -1,6 +1,6 @@
 # rechka-cli
 
-Offline Russian speech recognition for Linux from the command line.
+Offline Russian and English speech recognition for Linux from the command line.
 
 `rechka-cli` is the Linux companion to [**Rechka for Android**](https://github.com/dm1sh/rechka).
 Both projects use the same fully local recognition stack — GigaAM v4,

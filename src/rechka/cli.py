@@ -101,7 +101,7 @@ def _add_config_arg(parser: argparse.ArgumentParser) -> None:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="rechka",
-        description="Offline Russian speech recognition (GigaAM v4) for Linux.",
+        description="Offline Russian and English speech recognition (GigaAM v4) for Linux.",
     )
     parser.add_argument("--version", action="version", version=f"rechka {__version__}")
     _add_config_arg(parser)
