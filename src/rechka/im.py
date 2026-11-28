@@ -511,8 +511,8 @@ _IBUS_MISSING_DETAIL = (
     "IBus bindings unavailable in rechka's Python and in distro "
     "python3; Fedora: `sudo dnf install python3-gobject ibus-libs`; "
     "Debian/Ubuntu: `sudo apt install python3-gi gir1.2-ibus-1.0`; "
-    "or run rechka with PyGObject in its own environment "
-    "(`uv run --extra ibus rechka serve` / `--with PyGObject`)"
+    "or add PyGObject to the tool environment from the checkout "
+    "(`uv tool install --force --with 'PyGObject>=3.42' .`)"
 )
 
 

@@ -50,28 +50,43 @@ on a phone; this project provides the desktop/terminal equivalents:
 
 ## Install
 
-From a checkout:
+Install the tool from a checkout:
 
 ```bash
 git clone https://github.com/dm1sh/rechka-cli.git
 cd rechka-cli
-uv sync
-uv run rechka --help
+uv tool install .
+export PATH="$(uv tool dir --bin):$PATH"  # for the current shell
+rechka --help
 ```
 
-Useful extras:
+`uv tool install` creates an isolated tool environment and places the
+`rechka` executable in uv's tool bin directory (usually `~/.local/bin`).
+To keep that directory on your PATH in new shells, run `uv tool update-shell`
+and restart the shell. Check `command -v rechka` before generating a systemd
+unit: the generator records the executable path it finds.
+
+Optional dependencies can be added to the tool environment from the checkout.
+Choose one command; the last includes both options:
 
 ```bash
-uv sync --extra mic   # PortAudio-based microphone backend
-uv sync --extra ibus  # PyGObject for running the IBus engine in this venv
+uv tool install --force --with 'sounddevice>=0.5' .  # PortAudio microphone backend
+uv tool install --force --with 'PyGObject>=3.42' .   # IBus bindings in the tool environment
+uv tool install --force --with 'sounddevice>=0.5' --with 'PyGObject>=3.42' .
 ```
+
+`--force` recreates the existing tool environment and can replace an
+existing `rechka` executable in the tool bin directory. The required system
+libraries from the requirements above are still needed. The distro Python
+fallback is usually sufficient for IBus without installing PyGObject in
+the tool environment.
 
 The GigaAM model is deliberately **not** part of the Python package
 (four files, ~247 MB). Download it once:
 
 ```bash
-uv run rechka download
-uv run rechka check
+rechka download
+rechka check
 ```
 
 `download` fetches the four GigaAM v4 E2E RNN-T files from the GitHub
@@ -91,11 +106,12 @@ the configuration takes precedence over both.
 
 ### Upgrading from GigaAM v3
 
-Update your checkout, then refresh its dependencies with `uv sync`. The v4
-recognizer requires new files; it cannot use the old v3 model. Then run
-`uv run rechka download` and `uv run rechka check`, and restart the daemon
-if it is running (for a systemd user service:
-`systemctl --user restart rechka.service`).
+Update your checkout, then reinstall the tool from that directory with
+`uv tool install --force .`. Include any optional `--with` flags you used
+above; otherwise they will not be retained in the recreated environment.
+The v4 recognizer requires new files; it cannot use the old v3 model. Run
+`rechka download` and `rechka check`, then restart the daemon if it is
+running (for a systemd user service: `systemctl --user restart rechka.service`).
 
 - An old generated config may explicitly pin the former `[download]` pair
   `dm1sh/rechka` / `model-gigaam-v3`. That **exact pair** is mapped to the
@@ -104,7 +120,7 @@ if it is running (for a systemd user service:
   remove them to use the defaults.
 - Custom repositories, tags and explicit model/VAD paths are left intact.
   A custom download source must contain the four pinned v4 files. Use
-  `uv run rechka config show` to inspect the effective source and paths;
+  `rechka config show` to inspect the effective source and paths;
   command-line `--repo` / `--tag` also override the source for a download.
 - If `[model].dir` or `RECHKA_MODEL_DIR` points to a v3-named directory,
   it is still used, and the v4 files will be stored there alongside the
@@ -116,17 +132,17 @@ if it is running (for a systemd user service:
 Transcribe a file to stdout:
 
 ```bash
-uv run rechka transcribe lecture.mp3
+rechka transcribe lecture.mp3
 ```
 
 Choose the output explicitly:
 
 ```bash
-uv run rechka transcribe lecture.mp3 -o -              # stdout
-uv run rechka transcribe lecture.mp3 -o result.txt     # exact file
-uv run rechka transcribe lecture.mp3 -o ~/texts/       # ~/texts/lecture.txt
-uv run rechka transcribe lecture.mp3 -o ibus           # commit via IBus
-uv run rechka transcribe lecture.mp3 -o fcitx5         # commit via Fcitx5
+rechka transcribe lecture.mp3 -o -              # stdout
+rechka transcribe lecture.mp3 -o result.txt     # exact file
+rechka transcribe lecture.mp3 -o ~/texts/       # ~/texts/lecture.txt
+rechka transcribe lecture.mp3 -o ibus           # commit via IBus
+rechka transcribe lecture.mp3 -o fcitx5         # commit via Fcitx5
 ```
 
 `-o`/`--output` accepts:
@@ -146,12 +162,12 @@ the transcript itself still goes to the selected output.
 Start the daemon and bind `toggle` to a desktop hotkey:
 
 ```bash
-uv run rechka serve       # foreground daemon
-uv run rechka toggle      # start/stop listening
-uv run rechka start       # start listening explicitly
-uv run rechka stop        # stop; the trailing phrase is flushed
-uv run rechka status      # daemon, microphone, model and IM status
-uv run rechka shutdown    # ask the daemon to exit
+rechka serve       # foreground daemon
+rechka toggle      # start/stop listening
+rechka start       # start listening explicitly
+rechka stop        # stop; the trailing phrase is flushed
+rechka status      # daemon, microphone, model and IM status
+rechka shutdown    # ask the daemon to exit
 ```
 
 The daemon listens on `$XDG_RUNTIME_DIR/rechka.sock`. While listening, it
@@ -170,7 +186,7 @@ alone. `rechka status` reports this in `im_switch_active`,
 Install the user unit and enable it at login:
 
 ```bash
-uv run rechka systemd install
+rechka systemd install
 systemctl --user daemon-reload
 systemctl --user enable --now rechka.service
 ```
@@ -186,7 +202,7 @@ affecting the rest of the session. Inspect it first with
 Detect what the current session uses:
 
 ```bash
-uv run rechka im detect
+rechka im detect
 ```
 
 On `serve`, the daemon starts only the engine matching the detected
@@ -198,7 +214,7 @@ framework (`[im] framework = "auto"` by default; it can be pinned to
 Install the Rechka IBus component once so GNOME/IBus can discover it:
 
 ```bash
-uv run rechka im install
+rechka im install
 systemctl --user daemon-reload
 systemctl --user restart org.freedesktop.IBus.session.GNOME.service
 # logging out and back in also works
@@ -210,8 +226,8 @@ activates the Rechka engine directly while dictating. If you added it
 there earlier and do not want it in the switcher:
 
 ```bash
-uv run rechka im hide     # remove from the GNOME switcher only
-uv run rechka im unhide   # put it back
+rechka im hide     # remove from the GNOME switcher only
+rechka im unhide   # put it back
 ```
 
 `rechka im uninstall` removes the installed IBus component. The IBus engine
@@ -230,10 +246,10 @@ retried.
 ## Configuration
 
 ```bash
-uv run rechka config init   # write a commented sample config
-uv run rechka config path   # print the config path in use
-uv run rechka config show   # effective configuration as JSON
-uv run rechka check         # verify config, model files and IM detection
+rechka config init   # write a commented sample config
+rechka config path   # print the config path in use
+rechka config show   # effective configuration as JSON
+rechka check         # verify config, model files and IM detection
 ```
 
 Default config location: `~/.config/rechka/rechka.toml` (or
@@ -255,8 +271,8 @@ errors are reported. See `config.example.toml` for the annotated sample.
 ## Benchmark
 
 ```bash
-uv run rechka benchmark lecture.mp3 --runs 3
-uv run rechka benchmark lecture.mp3 --show-text
+rechka benchmark lecture.mp3 --runs 3
+rechka benchmark lecture.mp3 --show-text
 ```
 
 The report separates model startup from file decoding, then compares the
@@ -323,10 +339,11 @@ src/rechka/
   restart the GNOME IBus service or log out and back in. On Fedora the
   generated drop-in also forces `--cache none` so the user component is
   not shadowed by the system registry cache.
-- **The IBus engine cannot load PyGObject in the uv venv** — install the
-  distro packages (`python3-gobject`/`ibus-libs` on Fedora,
+- **The IBus engine cannot load PyGObject in the tool environment** — install
+  the distro packages (`python3-gobject`/`ibus-libs` on Fedora,
   `python3-gi`/`gir1.2-ibus-1.0` on Debian/Ubuntu); the daemon falls back
-  to the distro `python3` for the engine, or use `uv sync --extra ibus`.
+  to the distro `python3` for the engine, or reinstall the tool with the
+  PyGObject `--with` option shown above.
 
 ## Related projects
 

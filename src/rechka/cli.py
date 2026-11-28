@@ -56,8 +56,8 @@ threads = 4
 device = "default"
 sample_rate = 16000
 # Capture backend: auto | sounddevice | pipewire | pulse | alsa.
-# auto picks the first available of sounddevice (extra: `uv sync
-# --extra mic`), pw-cat, parec, arecord.
+# auto picks the first available of sounddevice, pw-cat, parec, arecord.
+# See the README to add sounddevice to the installed tool environment.
 backend = "auto"
 
 [vad]

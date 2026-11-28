@@ -44,8 +44,9 @@ def run(cfg: Config, *, exec_by_ibus: bool = False) -> int:
             f"rechka im-engine: IBus bindings unavailable: {exc}. "
             "Install the IBus typelib (Fedora: ibus-libs; Debian/Ubuntu: "
             "gir1.2-ibus-1.0) and PyGObject for this Python (Fedora: "
-            "python3-gobject; or run rechka with `uv run --extra ibus` / "
-            "`--with PyGObject`), or set im.framework = \"fcitx5\"/\"none\".",
+            "python3-gobject; or from the checkout run `uv tool install "
+            "--force --with 'PyGObject>=3.42' .`), or set "
+            "im.framework = \"fcitx5\"/\"none\".",
             file=sys.stderr,
         )
         return 1

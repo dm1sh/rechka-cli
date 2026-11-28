@@ -30,8 +30,8 @@ class Transcriber:
             import sherpa_onnx  # noqa: F401  (presence check)
         except ImportError as exc:
             raise TranscriberError(
-                "sherpa-onnx is not installed. Install the project with "
-                "`uv sync` / `uv tool install rechka-cli` first."
+                "sherpa-onnx is not installed. From the project checkout, "
+                "install or reinstall with `uv tool install --force .`."
             ) from exc
         self._cfg = cfg
         self._recognizer = self._build(cfg, sherpa_onnx)

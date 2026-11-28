@@ -1,8 +1,8 @@
 """Microphone capture for dictation (`rechka start` / `toggle`).
 
 Backends, in `auto` order (config audio.backend pins one):
-- sounddevice — PortAudio via the optional `sounddevice` package
-  (`uv sync --extra mic`); best device selection, lowest latency.
+- sounddevice — PortAudio via the optional `sounddevice` package;
+  best device selection, lowest latency.
 - pipewire    — `pw-cat --record` (PipeWire native systems).
 - pulse       — `parec` (PulseAudio / pipewire-pulse systems).
 - alsa        — `arecord` (bare ALSA systems).
@@ -73,8 +73,9 @@ def select_backend(cfg: Config) -> str:
             return name
     raise MicrophoneError(
         "No microphone capture backend available. Install one of: "
-        "the `sounddevice` extra (`uv sync --extra mic`, PortAudio), "
-        "PipeWire's `pw-cat`, PulseAudio's `parec`, or ALSA's `arecord`."
+        "sounddevice and PortAudio (from the checkout: `uv tool install "
+        "--force --with 'sounddevice>=0.5' .`), PipeWire's `pw-cat`, "
+        "PulseAudio's `parec`, or ALSA's `arecord`."
     )
 
 
@@ -106,8 +107,9 @@ def _unavailable_detail(name: str) -> str:
     if name == "sounddevice":
         return (
             "audio.backend=sounddevice but sounddevice/PortAudio is not "
-            "importable. Install the extra (`uv sync --extra mic`) and the "
-            "system PortAudio library (e.g. Debian/Ubuntu: libportaudio2)."
+            "importable. From the checkout, run `uv tool install --force "
+            "--with 'sounddevice>=0.5' .` and install the system PortAudio "
+            "library (e.g. Debian/Ubuntu: libportaudio2)."
         )
     executable = _SUBPROCESS_BACKENDS[name]
     return (
