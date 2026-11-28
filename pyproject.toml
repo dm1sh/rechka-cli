@@ -1,16 +1,16 @@
 [project]
 name = "rechka-cli"
 version = "0.1.0"
-description = "Offline Russian speech recognition for Linux (GigaAM v3 + sherpa-onnx) with stdout/file/IM output"
+description = "Offline Russian speech recognition for Linux (GigaAM v4 + sherpa-onnx) with stdout/file/IM output"
 readme = "README.md"
 requires-python = ">=3.11,<3.13"
 license = { text = "MIT" }
 dependencies = [
     "numpy>=1.26",
-    "sherpa-onnx>=1.12",
+    "sherpa-onnx>=1.13.0",
     # Native runtime (libonnxruntime etc.) — split out of the main wheel
     # in recent sherpa-onnx releases; without it `import sherpa_onnx` fails.
-    "sherpa-onnx-core>=1.12",
+    "sherpa-onnx-core>=1.13.0",
 ]
 
 [project.optional-dependencies]

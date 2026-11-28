@@ -45,9 +45,9 @@ SAMPLE_CONFIG = """\
 # unless noted. Restart the daemon after changes.
 
 [model]
-# Directory with the four GigaAM v3 files (downloaded separately — the
-# model is NOT part of the rechka-cli package). ~326 MB total.
-# dir = "~/.local/share/rechka/models/gigaam-v3"
+# Directory with the four GigaAM v4 files (downloaded separately — the
+# model is NOT part of the rechka-cli package). ~247 MB total.
+# dir = "~/.local/share/rechka/models/gigaam-v4"
 threads = 4
 
 [audio]
@@ -83,8 +83,8 @@ start_im_engine = true
 
 [download]
 # GitHub release hosting the GigaAM files (`rechka download`).
-repository = "dm1sh/rechka"
-tag = "model-gigaam-v3"
+repository = "ivkiwi/phone-whisper"
+tag = "models-gigaam-v4"
 include_vad = true
 """
 
@@ -101,7 +101,7 @@ def _add_config_arg(parser: argparse.ArgumentParser) -> None:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="rechka",
-        description="Offline Russian speech recognition (GigaAM v3) for Linux.",
+        description="Offline Russian speech recognition (GigaAM v4) for Linux.",
     )
     parser.add_argument("--version", action="version", version=f"rechka {__version__}")
     _add_config_arg(parser)

@@ -225,8 +225,8 @@ dev = [
 requires-dist = [
     { name = "numpy", specifier = ">=1.26" },
     { name = "pygobject", marker = "extra == 'ibus'", specifier = ">=3.42" },
-    { name = "sherpa-onnx", specifier = ">=1.12" },
-    { name = "sherpa-onnx-core", specifier = ">=1.12" },
+    { name = "sherpa-onnx", specifier = ">=1.13.0" },
+    { name = "sherpa-onnx-core", specifier = ">=1.13.0" },
     { name = "sounddevice", marker = "extra == 'mic'", specifier = ">=0.5" },
 ]
 provides-extras = ["mic", "ibus"]

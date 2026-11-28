@@ -186,3 +186,18 @@ def test_start_redetects_framework_that_appeared_after_daemon_start(tmp_path, mo
     assert daemon.im_status.started is True
     assert isinstance(daemon._ibus_switcher, FakeSwitcher)
     daemon.handle({"cmd": "stop"})
+
+
+def test_missing_v4_model_is_reported_without_starting_mic(tmp_path):
+    cfg = Config()
+    cfg.model.dir = tmp_path / "missing"
+    cfg.vad.enabled = False
+    cfg.im.framework = "none"
+    cfg.daemon.start_im_engine = False
+    mic = FakeMic()
+    daemon = Daemon(cfg, mic=mic)
+    response = daemon.handle({"cmd": "start"})
+    assert response["ok"] is False
+    assert "GigaAM v4" in response["error"]
+    assert "rechka download" in response["error"]
+    assert mic.listening is False

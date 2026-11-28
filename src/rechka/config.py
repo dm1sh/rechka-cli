@@ -72,11 +72,16 @@ class ImConfig:
     framework: str = "auto"  # auto | ibus | fcitx5 | none
 
 
+DEFAULT_MODEL_REPOSITORY = "ivkiwi/phone-whisper"
+DEFAULT_MODEL_TAG = "models-gigaam-v4"
+_LEGACY_DOWNLOAD_PAIR = ("dm1sh/rechka", "model-gigaam-v3")
+
+
 @dataclass
 class DownloadConfig:
     # GitHub repository + release tag hosting the four GigaAM files.
-    repository: str = "dm1sh/rechka"
-    tag: str = "model-gigaam-v3"
+    repository: str = DEFAULT_MODEL_REPOSITORY
+    tag: str = DEFAULT_MODEL_TAG
     # Also fetch silero_vad.onnx (small) next to the model files.
     include_vad: bool = True
 
@@ -151,6 +156,21 @@ def load_config(path: Path | None = None) -> Config:
         if not isinstance(values, dict):
             raise ConfigError(f"Section '[{name}]' must be a table")
         _apply(getattr(cfg, name), values, name)
+
+    download = raw.get("download", {})
+    if (download.get("repository"), download.get("tag")) == _LEGACY_DOWNLOAD_PAIR:
+        # Older generated samples explicitly pinned the v3 release. Only
+        # remap that exact pair; retain custom repositories, tags and paths.
+        # The source TOML is never changed, and command-line overrides still
+        # take precedence in `rechka download`.
+        cfg.download.repository = DEFAULT_MODEL_REPOSITORY
+        cfg.download.tag = DEFAULT_MODEL_TAG
+        _warn(
+            f"{config_path}: [download] has the old GigaAM v3 defaults; "
+            f"using {DEFAULT_MODEL_REPOSITORY}@{DEFAULT_MODEL_TAG} as the default. "
+            "Update or remove repository and tag in the config; "
+            "the file was not changed."
+        )
 
     if cfg.im.framework not in _VALID_FRAMEWORKS:
         raise ConfigError(f"im.framework must be one of {sorted(_VALID_FRAMEWORKS)}")

@@ -3,7 +3,7 @@
 Offline Russian speech recognition for Linux from the command line.
 
 `rechka-cli` is the Linux companion to [**Rechka for Android**](https://github.com/dm1sh/rechka).
-Both projects use the same fully local recognition stack — GigaAM v3,
+Both projects use the same fully local recognition stack — GigaAM v4,
 sherpa-onnx and Silero VAD — so audio never leaves the machine. The Android
 app provides a floating microphone, a voice keyboard and file transcription
 on a phone; this project provides the desktop/terminal equivalents:
@@ -15,7 +15,7 @@ on a phone; this project provides the desktop/terminal equivalents:
 
 ## Features
 
-- **Fully offline.** Recognition runs locally with GigaAM v3 on sherpa-onnx.
+- **Fully offline.** Recognition runs locally with GigaAM v4 on sherpa-onnx.
 - **File transcription** with Silero VAD segmentation, or fixed 30-second
   chunks when VAD is disabled/unavailable.
 - **Microphone dictation** through a long-lived daemon, so the model is
@@ -67,18 +67,49 @@ uv sync --extra ibus  # PyGObject for running the IBus engine in this venv
 ```
 
 The GigaAM model is deliberately **not** part of the Python package
-(~326 MB). Download it once:
+(four files, ~247 MB). Download it once:
 
 ```bash
 uv run rechka download
 uv run rechka check
 ```
 
-`download` fetches the four GigaAM v3 files and `silero_vad.onnx` from the
-GitHub release configured in `[download]` (default repository
-`dm1sh/rechka`, tag `model-gigaam-v3`), verifies sizes and SHA-256, and
-skips files that are already present and valid. See
-`rechka download --help` for `--repo`, `--tag`, `--force` and `--no-vad`.
+`download` fetches the four GigaAM v4 E2E RNN-T files from the GitHub
+release configured in `[download]` (default: [Phone Whisper's v4 release](https://github.com/ivkiwi/phone-whisper/releases/tag/models-gigaam-v4),
+`ivkiwi/phone-whisper` tag `models-gigaam-v4`). It also fetches the separate `silero_vad.onnx` from
+[k2-fsa/sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx/releases/tag/asr-models)
+unless VAD download is disabled. Each file is checked against its pinned
+size and SHA-256 before installation; files already present and valid are
+skipped. `rechka check` verifies the four GigaAM files (`--fast` checks
+sizes only); it does not verify the VAD file. See `rechka download --help`
+for `--repo`, `--tag`, `--force` and `--no-vad`.
+
+By default the files live in `$XDG_DATA_HOME/rechka/models/gigaam-v4`,
+or `~/.local/share/rechka/models/gigaam-v4` when `XDG_DATA_HOME` is unset.
+`RECHKA_MODEL_DIR` overrides that default; an explicit `[model].dir` in
+the configuration takes precedence over both.
+
+### Upgrading from GigaAM v3
+
+Update your checkout, then refresh its dependencies with `uv sync`. The v4
+recognizer requires new files; it cannot use the old v3 model. Then run
+`uv run rechka download` and `uv run rechka check`, and restart the daemon
+if it is running (for a systemd user service:
+`systemctl --user restart rechka.service`).
+
+- An old generated config may explicitly pin the former `[download]` pair
+  `dm1sh/rechka` / `model-gigaam-v3`. That **exact pair** is mapped to the
+  v4 default for the current process, with a warning; the TOML file is not
+  changed. To remove the warning, update both values to the new pair or
+  remove them to use the defaults.
+- Custom repositories, tags and explicit model/VAD paths are left intact.
+  A custom download source must contain the four pinned v4 files. Use
+  `uv run rechka config show` to inspect the effective source and paths;
+  command-line `--repo` / `--tag` also override the source for a download.
+- If `[model].dir` or `RECHKA_MODEL_DIR` points to a v3-named directory,
+  it is still used, and the v4 files will be stored there alongside the
+  v3 files. Change the setting if you prefer a separate v4 directory.
+  No v3 files are deleted automatically.
 
 ## Quick start
 
@@ -238,14 +269,17 @@ time, ×-realtime ratio (and RTF), segment count, and time to first output.
 file / microphone
     → decode or capture 16 kHz mono audio
     → Silero VAD segments (+ a few pre-roll windows, never re-sent)
-    → GigaAM v3 recognition, one segment at a time
+    → GigaAM v4 recognition, one segment at a time
     → optional dictionary replacements
     → stdout / file / IBus / Fcitx5
 ```
 
-The recognizer is created once per file transcription, and once per daemon
-lifetime for dictation. VAD segment samples are copied out of sherpa-onnx
-before the native segment is popped from the detector queue.
+The v4 model is the same full-context E2E RNN-T conversion used by Rechka
+for Android. Recognition is offline and runs one completed segment at a
+time; microphone capture is incremental but the model itself is not a
+streaming recognizer. The recognizer is created once per file transcription,
+and once per daemon lifetime for dictation. VAD segment samples are copied
+out of sherpa-onnx before the native segment is popped from its queue.
 
 ## Development
 
@@ -279,8 +313,8 @@ src/rechka/
 ## Troubleshooting
 
 - **`rechka check` says the model is missing or invalid** — run
-  `rechka download`, or point `[model].dir` at an existing GigaAM v3
-  directory.
+  `rechka download`, or point `[model].dir` at an existing directory with
+  the four GigaAM v4 files.
 - **File mode uses fixed chunks** — the Silero VAD model was not found;
   check `[vad].model` or re-run `rechka download`.
 - **No microphone backend** — install the `mic` extra plus PortAudio, or
@@ -300,7 +334,9 @@ src/rechka/
   mobile app: floating microphone, voice keyboard and offline file
   transcription.
 - [GigaAM](https://github.com/salute-developers/GigaAM) — the speech
-  recognition model family.
+  recognition model family; the v4 source is [ai-sage/GigaAM-v4](https://huggingface.co/ai-sage/GigaAM-v4).
+- [Phone Whisper](https://github.com/ivkiwi/phone-whisper/releases/tag/models-gigaam-v4)
+  — the full-context v4 conversion used by both Rechka apps.
 - [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) — the ONNX runtime
   used for recognition and VAD.
 - [Silero VAD](https://github.com/snakers4/silero-vad) — voice activity

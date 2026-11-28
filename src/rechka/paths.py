@@ -37,7 +37,7 @@ def default_model_dir() -> Path:
     override = os.environ.get("RECHKA_MODEL_DIR")
     if override:
         return Path(override).expanduser()
-    return data_home() / "rechka" / "models" / "gigaam-v3"
+    return data_home() / "rechka" / "models" / "gigaam-v4"
 
 
 def default_socket_path() -> Path:

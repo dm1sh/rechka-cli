@@ -36,3 +36,23 @@ def test_im_install_and_uninstall_parse():
 def test_im_engine_ibus_flag_parses():
     args = parse(["im-engine", "ibus", "--ibus"])
     assert args.framework == "ibus" and args.ibus is True
+
+
+def test_missing_v4_model_is_reported_for_file_transcription(tmp_path, capsys):
+    import wave
+
+    from rechka.cli import main
+
+    audio = tmp_path / "test.wav"
+    with wave.open(str(audio), "wb") as wav:
+        wav.setnchannels(1)
+        wav.setsampwidth(2)
+        wav.setframerate(16000)
+        wav.writeframes(b"\0\0" * 1600)
+    config = tmp_path / "rechka.toml"
+    config.write_text(f'[model]\ndir = "{tmp_path / "missing"}"\n[vad]\nenabled = false\n')
+    assert main(["transcribe", str(audio), "--config", str(config)]) == 1
+    stderr = capsys.readouterr().err
+    assert "GigaAM v4" in stderr
+    assert "rechka download" in stderr
+    assert "Traceback" not in stderr

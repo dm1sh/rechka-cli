@@ -2,8 +2,9 @@
 # (or run: rechka config init). All keys are optional.
 
 [model]
-# GigaAM v3 files live OUTSIDE the python package (~326 MB, downloaded once).
-dir = "~/.local/share/rechka/models/gigaam-v3"
+# GigaAM v4 files live OUTSIDE the python package (~247 MB, downloaded once).
+# Uncomment to override $RECHKA_MODEL_DIR / the XDG default location.
+# dir = "~/.local/share/rechka/models/gigaam-v4"
 threads = 4
 
 [audio]
@@ -30,6 +31,6 @@ framework = "auto"            # auto | ibus | fcitx5 | none
 start_im_engine = true
 
 [download]
-repository = "dm1sh/rechka"   # GitHub release with the GigaAM files
-tag = "model-gigaam-v3"
+repository = "ivkiwi/phone-whisper"  # GitHub release with the GigaAM files
+tag = "models-gigaam-v4"
 include_vad = true

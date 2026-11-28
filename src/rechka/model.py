@@ -1,4 +1,4 @@
-"""GigaAM v3 model files: names, sizes and SHA-256 (same set as Android)."""
+"""GigaAM v4 model files: names, sizes and SHA-256 (same set as Android)."""
 
 from __future__ import annotations
 
@@ -14,26 +14,33 @@ class ModelFile:
     sha256: str
 
 
+ENCODER = "gigaam_v4_e2e_rnnt_encoder_int8.onnx"
+DECODER = "gigaam_v4_e2e_rnnt_decoder.onnx"
+JOINER = "gigaam_v4_e2e_rnnt_joint.onnx"
+TOKENS = "gigaam_v4_e2e_rnnt_tokens.txt"
+
+# Phone Whisper's full-context v4 E2E RNN-T conversion, pinned to the same
+# files as Rechka for Android: ivkiwi/phone-whisper@models-gigaam-v4.
 FILES: tuple[ModelFile, ...] = (
     ModelFile(
-        "gigaam_v3_e2e_rnnt_encoder_int8.onnx",
-        318_995_997,
-        "2cac62d0c270bd128f898f2be1a2d34780d524a6e9483888ebac7b00f97410f1",
+        ENCODER,
+        239_885_452,
+        "55a182f536b0c61eb1bb67214600967858ba4646fb68fe3bcb70549029a65ad8",
     ),
     ModelFile(
-        "gigaam_v3_e2e_rnnt_decoder.onnx",
-        4_600_058,
-        "781971998e6a355d6a714f6932a30eab295e7ba0d14fd7e0f78c83b87e811860",
+        DECODER,
+        4_600_129,
+        "f665598c4e271dfe1641106751bf895dc02517c4ff98a35a2c2a7f2b6b990e17",
     ),
     ModelFile(
-        "gigaam_v3_e2e_rnnt_joint.onnx",
-        2_712_896,
-        "602ff7017a93311aad34df1437c8d7f49911353c13d6eae7a6ee7b041339465c",
+        JOINER,
+        2_712_897,
+        "0d7888efb5cc6a07d04c4bbe9a5fe87951d16abf687bc11fdfb2046cae753228",
     ),
     ModelFile(
-        "gigaam_v3_e2e_rnnt_tokens.txt",
-        13_353,
-        "7ddf22514c42c531358182c81446a8159771e9921019f09ae743ea622d40221d",
+        TOKENS,
+        9_982,
+        "4af4f59269ff664ea6a55838b12fa0cb5e07bd5e019202b4d38b3fbc9275e923",
     ),
 )
 
@@ -97,6 +104,6 @@ def require_model(model_dir: Path) -> None:
     if problems:
         summary = "; ".join(f"{p.name}: {p.detail}" for p in problems)
         raise ModelNotReadyError(
-            f"GigaAM model in {model_dir} is not usable — {summary}. "
-            "Point model.dir in the config at the downloaded GigaAM v3 files."
+            f"GigaAM v4 model in {model_dir} is not usable — {summary}. "
+            "Run `rechka download` or point [model].dir at the GigaAM v4 files."
         )
