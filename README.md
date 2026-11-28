@@ -56,15 +56,19 @@ Install the tool from a checkout:
 git clone https://github.com/dm1sh/rechka-cli.git
 cd rechka-cli
 uv tool install .
+uv tool update-shell                      # configure future shells if needed
 export PATH="$(uv tool dir --bin):$PATH"  # for the current shell
 rechka --help
 ```
 
 `uv tool install` creates an isolated tool environment and places the
 `rechka` executable in uv's tool bin directory (usually `~/.local/bin`).
-To keep that directory on your PATH in new shells, run `uv tool update-shell`
-and restart the shell. Check `command -v rechka` before generating a systemd
-unit: the generator records the executable path it finds.
+Run `uv tool update-shell` before the temporary export: it updates shell
+startup files only if the directory is not already on the current PATH. If
+uv reports it is already on PATH but that setting is temporary, add the
+directory to your shell configuration yourself. Check `command -v rechka`
+before generating a systemd unit: the generator records the executable path
+it finds.
 
 Optional dependencies can be added to the tool environment from the checkout.
 Choose one command; the last includes both options:
