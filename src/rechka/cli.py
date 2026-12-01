@@ -4,6 +4,7 @@ Daemon control (the daemon holds model/mic state):
   rechka serve | toggle | start | stop | status | shutdown
 
 One-shot work:
+  rechka FILE [-o OUTPUT]        transcribe a file (command may be omitted)
   rechka transcribe FILE [-o OUTPUT]
   rechka benchmark FILE          startup + VAD vs no-VAD pipeline speed
   rechka check [--fast]          verify config + model files
@@ -22,6 +23,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from collections.abc import Collection, Sequence
 from pathlib import Path
 
 from . import __version__, paths, systemd
@@ -93,19 +95,84 @@ def _add_config_arg(parser: argparse.ArgumentParser) -> None:
     parser.add_argument(
         "--config",
         type=Path,
-        default=None,
+        # A subparser with no --config must not overwrite a global --config.
+        default=argparse.SUPPRESS,
         help="Path to rechka.toml (default: $RECHKA_CONFIG or ~/.config/rechka/rechka.toml)",
     )
 
 
+def _with_implicit_transcribe(argv: Sequence[str], commands: Collection[str]) -> list[str]:
+    """Insert transcribe before a bare file, leaving explicit commands untouched."""
+    args = list(argv)
+    file_option_seen = False
+    i = 0
+    while i < len(args):
+        token = args[i]
+        if token == "--":
+            if i + 1 < len(args):
+                # Keep a known command as a command. Python 3.11's argparse
+                # rejects a leading `--` before subcommands, so remove it.
+                if args[i + 1] in commands and not file_option_seen:
+                    return [*args[:i], *args[i + 1:]]
+                return ["transcribe", *args]
+            break
+        if token in ("-h", "--help", "--version"):
+            return args
+        if token in ("--config", "-o", "--output"):
+            file_option_seen |= token != "--config"
+            i += 2  # Skip the option value, which can itself look like a command.
+            continue
+        if token.startswith("--config="):
+            i += 1
+            continue
+        if token == "--show-progress" or token.startswith("--output=") or (
+            token.startswith("-o") and token != "-o"
+        ):
+            file_option_seen = True
+            i += 1
+            continue
+        if token.startswith("-") and token != "-":
+            break  # Leave unknown options to argparse's normal error handling.
+        return args if token in commands else ["transcribe", *args]
+    # If only transcription-specific options were supplied, let its parser
+    # report the missing file or missing option value.
+    return ["transcribe", *args] if file_option_seen else args
+
+
+class _DefaultFileArgumentParser(argparse.ArgumentParser):
+    """Top-level parser that treats a bare file as the transcribe command."""
+
+    command_names: Collection[str] = ()
+
+    def parse_args(
+        self, args: Sequence[str] | None = None, namespace: argparse.Namespace | None = None
+    ) -> argparse.Namespace:
+        argv = sys.argv[1:] if args is None else args
+        return super().parse_args(_with_implicit_transcribe(argv, self.command_names), namespace)
+
+
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(
+    parser = _DefaultFileArgumentParser(
         prog="rechka",
+        usage="%(prog)s [--config CONFIG] COMMAND ...\n"
+        "       %(prog)s [--config CONFIG] FILE [-o OUTPUT] [--show-progress]",
         description="Offline Russian and English speech recognition (GigaAM v4) for Linux.",
+        epilog="File shorthand:\n"
+        "  rechka lecture.mp3 [-o OUTPUT] [--show-progress]\n"
+        "  rechka -- -recording.mp3\n"
+        "A filename matching a command needs a path, e.g. ./status.\n"
+        "Use 'rechka transcribe --help' for all file options.",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     parser.add_argument("--version", action="version", version=f"rechka {__version__}")
     _add_config_arg(parser)
-    sub = parser.add_subparsers(dest="command", required=True)
+    parser.set_defaults(config=None)
+    # Do not let the two-line top-level usage become a subcommand's prog.
+    sub = parser.add_subparsers(
+        dest="command", required=True, parser_class=argparse.ArgumentParser, prog=parser.prog
+    )
+    # This live mapping stays in sync when commands are added or removed.
+    parser.command_names = sub.choices
 
     sub.add_parser("serve", help="Run the daemon in the foreground")
     for name, help_text in (
@@ -118,7 +185,11 @@ def build_parser() -> argparse.ArgumentParser:
         cmd = sub.add_parser(name, help=help_text)
         _add_config_arg(cmd)
 
-    transcribe = sub.add_parser("transcribe", help="Recognize an audio/video file")
+    transcribe = sub.add_parser(
+        "transcribe",
+        help="Recognize an audio/video file (or pass the file directly)",
+        description="Recognize an audio/video file. The transcribe command may be omitted.",
+    )
     _add_config_arg(transcribe)
     transcribe.add_argument("file", type=Path, help="Audio or video file to transcribe")
     transcribe.add_argument(

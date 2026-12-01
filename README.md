@@ -147,21 +147,29 @@ then restart the daemon if it is running.
 
 ## Quick start
 
-Transcribe a file to stdout:
+Transcribe a file to stdout (the `transcribe` command is optional):
 
 ```bash
-rechka transcribe lecture.mp3
+rechka lecture.mp3
+# Equivalent: rechka transcribe lecture.mp3
 ```
 
 Choose the output explicitly:
 
 ```bash
-rechka transcribe lecture.mp3 -o -              # stdout
-rechka transcribe lecture.mp3 -o result.txt     # exact file
-rechka transcribe lecture.mp3 -o ~/texts/       # ~/texts/lecture.txt
-rechka transcribe lecture.mp3 -o ibus           # commit via IBus
-rechka transcribe lecture.mp3 -o fcitx5         # commit via Fcitx5
+rechka lecture.mp3 -o -              # stdout
+rechka lecture.mp3 -o result.txt     # exact file
+rechka lecture.mp3 -o ~/texts/       # ~/texts/lecture.txt
+rechka lecture.mp3 -o ibus           # commit via IBus
+rechka lecture.mp3 -o fcitx5         # commit via Fcitx5
 ```
+
+All `transcribe` options also work with the shorthand, e.g.
+`rechka --config my-config.toml lecture.mp3 --show-progress`. Command names
+still take precedence: for a file named `status`, use `rechka ./status` or
+`rechka transcribe status`. For a filename beginning with a dash, use
+`rechka -- -recording.mp3` (put any options before `--`). See
+`rechka transcribe --help` for all file options.
 
 `-o`/`--output` accepts:
 
