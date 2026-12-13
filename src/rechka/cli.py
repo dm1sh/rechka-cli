@@ -9,6 +9,7 @@ One-shot work:
   rechka benchmark FILE          startup + VAD vs no-VAD pipeline speed
   rechka check [--fast]          verify config + model files
   rechka download                fetch model files from the GitHub release
+  rechka --completion SHELL      print a Bash, Fish or Zsh completion script
 
 Setup helpers:
   rechka config init|path|show
@@ -28,6 +29,7 @@ from pathlib import Path
 
 from . import __version__, paths, systemd
 from .audiofile import AudioDecodeError
+from .completion import OUTPUT_COMPLETION, PATH_COMPLETION, SUPPORTED_SHELLS, completion_script
 from .config import ConfigError, effective_summary, load_config
 from .daemon import Daemon, DaemonUnavailableError, send_command
 from .im import (
@@ -98,7 +100,15 @@ def _add_config_arg(parser: argparse.ArgumentParser) -> None:
         # A subparser with no --config must not overwrite a global --config.
         default=argparse.SUPPRESS,
         help="Path to rechka.toml (default: $RECHKA_CONFIG or ~/.config/rechka/rechka.toml)",
-    )
+    ).complete = PATH_COMPLETION
+
+
+class _PrintCompletion(argparse.Action):
+    """Print the completion before requiring a command or loading config."""
+
+    def __call__(self, parser, namespace, values, option_string=None):
+        print(completion_script(parser, values))
+        parser.exit()
 
 
 def _with_implicit_transcribe(argv: Sequence[str], commands: Collection[str]) -> list[str]:
@@ -155,7 +165,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser = _DefaultFileArgumentParser(
         prog="rechka",
         usage="%(prog)s [--config CONFIG] COMMAND ...\n"
-        "       %(prog)s [--config CONFIG] FILE [-o OUTPUT] [--show-progress]",
+        "       %(prog)s [--config CONFIG] FILE [-o OUTPUT] [--show-progress]\n"
+        "       %(prog)s --completion {bash,fish,zsh}",
         description="Offline Russian and English speech recognition (GigaAM v4) for Linux.",
         epilog="File shorthand:\n"
         "  rechka lecture.mp3 [-o OUTPUT] [--show-progress]\n"
@@ -165,9 +176,15 @@ def build_parser() -> argparse.ArgumentParser:
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     parser.add_argument("--version", action="version", version=f"rechka {__version__}")
+    parser.add_argument(
+        "--completion",
+        choices=SUPPORTED_SHELLS,
+        action=_PrintCompletion,
+        help="Print a shell completion script and exit",
+    )
     _add_config_arg(parser)
     parser.set_defaults(config=None)
-    # Do not let the two-line top-level usage become a subcommand's prog.
+    # Do not let the multi-line top-level usage become a subcommand's prog.
     sub = parser.add_subparsers(
         dest="command", required=True, parser_class=argparse.ArgumentParser, prog=parser.prog
     )
@@ -191,7 +208,9 @@ def build_parser() -> argparse.ArgumentParser:
         description="Recognize an audio/video file. The transcribe command may be omitted.",
     )
     _add_config_arg(transcribe)
-    transcribe.add_argument("file", type=Path, help="Audio or video file to transcribe")
+    transcribe.add_argument(
+        "file", type=Path, help="Audio or video file to transcribe"
+    ).complete = PATH_COMPLETION
     transcribe.add_argument(
         "-o",
         "--output",
@@ -200,7 +219,7 @@ def build_parser() -> argparse.ArgumentParser:
         help="Where the transcript goes: '-' = stdout; 'ibus'/'fcitx5' = "
         "input-method engine; an existing folder = <source name>.txt inside "
         "it; anything else = output file path. Default: stdout",
-    )
+    ).complete = OUTPUT_COMPLETION
     transcribe.add_argument(
         "--show-progress",
         action="store_true",
@@ -211,7 +230,9 @@ def build_parser() -> argparse.ArgumentParser:
         "benchmark", help="Measure model startup and file pipeline speed"
     )
     _add_config_arg(benchmark)
-    benchmark.add_argument("file", type=Path, help="Audio or video file to benchmark")
+    benchmark.add_argument(
+        "file", type=Path, help="Audio or video file to benchmark"
+    ).complete = PATH_COMPLETION
     benchmark.add_argument(
         "--runs",
         type=int,

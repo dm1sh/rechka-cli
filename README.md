@@ -85,6 +85,59 @@ libraries from the requirements above are still needed. The distro Python
 fallback is usually sufficient for IBus without installing PyGObject in
 the tool environment.
 
+### Shell completion
+
+The package is named `rechka-cli`; its installed executable is `rechka`.
+Generate a completion script on standard output with `rechka --completion`
+followed by `bash`, `fish` or `zsh`. Neither generating nor using completion
+requires a valid config, model files or a running daemon. It includes commands,
+options and file paths, including the file-transcription shorthand.
+
+To enable it for the current shell:
+
+```bash
+# Bash
+source <(rechka --completion bash)
+
+# Fish
+rechka --completion fish | source
+
+# Zsh, after compinit has been run
+eval "$(rechka --completion zsh)"
+```
+
+For persistent completion, generate a file and arrange for your shell to
+load it:
+
+- **Bash:**
+  ```bash
+  mkdir -p ~/.local/share/rechka/completions
+  rechka --completion bash > ~/.local/share/rechka/completions/rechka.bash
+  ```
+  Add `source ~/.local/share/rechka/completions/rechka.bash` to `~/.bashrc`.
+- **Fish:**
+  ```fish
+  mkdir -p ~/.config/fish/completions
+  rechka --completion fish > ~/.config/fish/completions/rechka.fish
+  ```
+  Fish loads the file automatically in new shells. If `XDG_CONFIG_HOME` is
+  set, use `$XDG_CONFIG_HOME/fish/completions` instead.
+- **Zsh:**
+  ```zsh
+  mkdir -p ~/.zsh/completions
+  rechka --completion zsh > ~/.zsh/completions/_rechka
+  ```
+  Add the following to `~/.zshrc` **before** the existing `compinit` call
+  (or include `compinit` as shown if it is not already configured):
+  ```zsh
+  fpath=(~/.zsh/completions $fpath)
+  autoload -Uz compinit
+  compinit
+  ```
+
+Restart the shell to load a saved script. Regenerate it after updating
+`rechka` so its suggestions match the installed version.
+
 The GigaAM model is deliberately **not** part of the Python package
 (four files, ~247 MB). Download it once:
 
@@ -330,11 +383,16 @@ uv run pytest
 uv build
 ```
 
+Completion tests exercise Bash, Fish and Zsh when installed; missing shells
+are skipped. To require all three, run
+`RECHKA_REQUIRE_SHELLS=1 uv run pytest tests/test_completion.py`.
+
 Project layout:
 
 ```text
 src/rechka/
   cli.py            command-line interface
+  completion.py     shell completion generation and shorthand handling
   daemon.py         background daemon and Unix-socket protocol
   pipeline.py       file-transcription pipeline
   segmentation.py   Silero VAD / fixed segmentation and pre-roll

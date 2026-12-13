@@ -11,6 +11,8 @@ dependencies = [
     # Native runtime (libonnxruntime etc.) — split out of the main wheel
     # in recent sherpa-onnx releases; without it `import sherpa_onnx` fails.
     "sherpa-onnx-core>=1.13.0",
+    # Completion adapters extend the generated shtab shell functions.
+    "shtab>=1.12.1,<1.13",
 ]
 
 [project.optional-dependencies]
