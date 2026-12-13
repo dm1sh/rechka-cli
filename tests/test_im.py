@@ -128,28 +128,6 @@ def test_ibus_prerequisites_report_unavailable_reason():
         ) or "DBUS_SESSION_BUS_ADDRESS" in detail
 
 
-def test_missing_ibus_reinstall_keeps_the_current_python(monkeypatch):
-    import sys
-
-    monkeypatch.setattr(im, "_ibus_python", lambda: None)
-    ok, detail = im.engine_prerequisites("ibus")
-    assert not ok
-    assert f"--python {sys.version_info.major}.{sys.version_info.minor}" in detail
-
-
-def test_ibus_engine_missing_bindings_points_to_reinstall_instructions(monkeypatch, capsys):
-    import sys
-    from rechka import ibus_engine
-
-    # This process can be the distro-Python fallback, so it must not suggest
-    # recreating the tool using the fallback interpreter's version.
-    monkeypatch.setitem(sys.modules, "gi", None)
-    assert ibus_engine.run(Config()) == 1
-    error = capsys.readouterr().err
-    assert "PyGObject" in error and "README" in error
-    assert "uv tool install --force" not in error
-
-
 # -- IBus component installation ---------------------------------------------
 
 def _isolated_xdg(tmp_path, monkeypatch):

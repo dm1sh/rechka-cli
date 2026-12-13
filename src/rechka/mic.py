@@ -74,8 +74,7 @@ def select_backend(cfg: Config) -> str:
     raise MicrophoneError(
         "No microphone capture backend available. Install one of: "
         "sounddevice and PortAudio (from the checkout: `uv tool install "
-        f"--force --python {sys.version_info.major}.{sys.version_info.minor} "
-        "--with 'sounddevice>=0.5' .`), PipeWire's `pw-cat`, "
+        "--force --with 'sounddevice>=0.5' .`), PipeWire's `pw-cat`, "
         "PulseAudio's `parec`, or ALSA's `arecord`."
     )
 
@@ -109,7 +108,6 @@ def _unavailable_detail(name: str) -> str:
         return (
             "audio.backend=sounddevice but sounddevice/PortAudio is not "
             "importable. From the checkout, run `uv tool install --force "
-            f"--python {sys.version_info.major}.{sys.version_info.minor} "
             "--with 'sounddevice>=0.5' .` and install the system PortAudio "
             "library (e.g. Debian/Ubuntu: libportaudio2)."
         )

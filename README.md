@@ -36,10 +36,7 @@ on a phone; this project provides the desktop/terminal equivalents:
 ## Requirements
 
 - Linux.
-- CPython 3.11–3.15, managed with [uv](https://docs.astral.sh/uv/). The
-  checkout defaults to 3.15. Python 3.15 requires sherpa-onnx 2.0 or later,
-  including a compatible native build for your platform. Compatibility was
-  tested with Python 3.15.0rc2 (not the final release).
+- Python 3.11 or newer, managed with [uv](https://docs.astral.sh/uv/).
 - `ffmpeg` only if you need to decode non-WAV media (MP3, M4A, MP4, …).
   16 kHz mono WAV files work without it.
 - For microphone capture, one of:
@@ -51,12 +48,6 @@ on a phone; this project provides the desktop/terminal equivalents:
   `gir1.2-ibus-1.0`. The daemon can run the engine under the distro
   `python3`, so these do not have to be installed into the uv environment.
 
-**Python 3.15 availability:** Testing used a package index that returned
-sherpa-onnx 2.0.4 wheels with upload timestamps after 2026-09-14. An index
-restricted to artifacts published through that date did not have the
-required 2.0+ wheels; installation on 3.15 needs a compatible build to be
-available.
-
 ## Install
 
 Install the tool from a checkout:
@@ -64,7 +55,7 @@ Install the tool from a checkout:
 ```bash
 git clone https://github.com/dm1sh/rechka-cli.git
 cd rechka-cli
-uv tool install --python 3.15 .
+uv tool install .
 uv tool update-shell                      # configure future shells if needed
 export PATH="$(uv tool dir --bin):$PATH"  # for the current shell
 rechka --help
@@ -72,9 +63,6 @@ rechka --help
 
 `uv tool install` creates an isolated tool environment and places the
 `rechka` executable in uv's tool bin directory (usually `~/.local/bin`).
-The explicit `--python 3.15` also selects 3.15 for the installed tool;
-replace it with another supported version if preferred. `uv tool install`
-does not necessarily use the checkout's `.python-version`.
 Run `uv tool update-shell` before the temporary export: it updates shell
 startup files only if the directory is not already on the current PATH. If
 uv reports it is already on PATH but that setting is temporary, add the
@@ -86,9 +74,9 @@ Optional dependencies can be added to the tool environment from the checkout.
 Choose one command; the last includes both options:
 
 ```bash
-uv tool install --force --python 3.15 --with 'sounddevice>=0.5' .  # PortAudio microphone backend
-uv tool install --force --python 3.15 --with 'PyGObject>=3.42' .   # IBus bindings in the tool environment
-uv tool install --force --python 3.15 --with 'sounddevice>=0.5' --with 'PyGObject>=3.42' .
+uv tool install --force --with 'sounddevice>=0.5' .  # PortAudio microphone backend
+uv tool install --force --with 'PyGObject>=3.42' .   # IBus bindings in the tool environment
+uv tool install --force --with 'sounddevice>=0.5' --with 'PyGObject>=3.42' .
 ```
 
 `--force` recreates the existing tool environment and can replace an
@@ -179,7 +167,7 @@ From the checkout, pull the changes and reinstall the tool:
 
 ```bash
 git pull --ff-only
-uv tool install --force --python 3.15 .
+uv tool install --force .
 ```
 
 Include any optional `--with` flags you used above; otherwise they will not
@@ -395,24 +383,9 @@ uv run pytest
 uv build
 ```
 
-To test another supported interpreter, use e.g.
-`uv run --locked --python 3.14 pytest`. Completion tests exercise Bash,
-Fish and Zsh when installed; missing shells are skipped. To require all
-three, run `RECHKA_REQUIRE_SHELLS=1 uv run pytest tests/test_completion.py`.
-
-The native binding contract tests run by default. To also exercise the real
-GigaAM recognizer and file/streaming Silero VAD, download the models as above
-and supply a short WAV containing speech:
-
-```bash
-RECHKA_TEST_MODEL_DIR="$HOME/.local/share/rechka/models/gigaam-v4" \
-RECHKA_TEST_AUDIO="/path/to/speech.wav" \
-uv run --locked pytest tests/test_python_compatibility.py
-```
-
-The model directory must contain the four GigaAM files and `silero_vad.onnx`.
-Without both environment variables the real-speech test is skipped. CI runs
-the standard tests across Python 3.11–3.15 and a real-speech test on 3.15.
+Completion tests exercise Bash, Fish and Zsh when installed; missing shells
+are skipped. To require all three, run
+`RECHKA_REQUIRE_SHELLS=1 uv run pytest tests/test_completion.py`.
 
 Project layout:
 
