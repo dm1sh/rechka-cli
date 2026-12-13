@@ -512,7 +512,8 @@ _IBUS_MISSING_DETAIL = (
     "python3; Fedora: `sudo dnf install python3-gobject ibus-libs`; "
     "Debian/Ubuntu: `sudo apt install python3-gi gir1.2-ibus-1.0`; "
     "or add PyGObject to the tool environment from the checkout "
-    "(`uv tool install --force --with 'PyGObject>=3.42' .`)"
+    f"(`uv tool install --force --python {sys.version_info.major}."
+    f"{sys.version_info.minor} --with 'PyGObject>=3.42' .`)"
 )
 
 

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import sys
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -31,7 +32,8 @@ class Transcriber:
         except ImportError as exc:
             raise TranscriberError(
                 "sherpa-onnx is not installed. From the project checkout, "
-                "install or reinstall with `uv tool install --force .`."
+                "install or reinstall with `uv tool install --force --python "
+                f"{sys.version_info.major}.{sys.version_info.minor} .`."
             ) from exc
         self._cfg = cfg
         self._recognizer = self._build(cfg, sherpa_onnx)

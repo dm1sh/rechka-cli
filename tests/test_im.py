@@ -85,10 +85,17 @@ def test_engine_server_client_roundtrip(tmp_path, monkeypatch):
     thread.start()
     client = EngineClient("fcitx5")
     deadline = time.monotonic() + 5
-    while not client.socket_path.exists() and time.monotonic() < deadline:
-        time.sleep(0.02)
     try:
-        ping = client.ping()
+        # bind() creates the socket path before listen() makes it reachable.
+        # Wait for a successful ping instead of racing on path existence.
+        while True:
+            try:
+                ping = client.ping()
+                break
+            except EngineUnavailableError:
+                if time.monotonic() >= deadline:
+                    raise
+                time.sleep(0.02)
         assert ping["ok"] and ping["framework"] == "fcitx5"
         ack = client.commit("привет")
         assert ack["committed"] is True and delivered == ["привет"]
@@ -119,6 +126,28 @@ def test_ibus_prerequisites_report_unavailable_reason():
         assert (
             "python3-gobject" in detail and "gir1.2-ibus-1.0" in detail
         ) or "DBUS_SESSION_BUS_ADDRESS" in detail
+
+
+def test_missing_ibus_reinstall_keeps_the_current_python(monkeypatch):
+    import sys
+
+    monkeypatch.setattr(im, "_ibus_python", lambda: None)
+    ok, detail = im.engine_prerequisites("ibus")
+    assert not ok
+    assert f"--python {sys.version_info.major}.{sys.version_info.minor}" in detail
+
+
+def test_ibus_engine_missing_bindings_points_to_reinstall_instructions(monkeypatch, capsys):
+    import sys
+    from rechka import ibus_engine
+
+    # This process can be the distro-Python fallback, so it must not suggest
+    # recreating the tool using the fallback interpreter's version.
+    monkeypatch.setitem(sys.modules, "gi", None)
+    assert ibus_engine.run(Config()) == 1
+    error = capsys.readouterr().err
+    assert "PyGObject" in error and "README" in error
+    assert "uv tool install --force" not in error
 
 
 # -- IBus component installation ---------------------------------------------

@@ -71,3 +71,15 @@ def test_missing_v4_model_is_a_transcriber_error(tmp_path):
     cfg.model.dir = tmp_path / "missing"
     with pytest.raises(TranscriberError, match="GigaAM v4.*rechka download"):
         Transcriber(cfg)
+
+
+def test_missing_sherpa_reinstall_keeps_the_current_python(tmp_path, monkeypatch):
+    import rechka.transcriber as transcriber_module
+
+    monkeypatch.setattr(transcriber_module, "require_model", lambda _path: None)
+    monkeypatch.setitem(sys.modules, "sherpa_onnx", None)
+    cfg = Config()
+    cfg.model.dir = tmp_path
+    with pytest.raises(TranscriberError, match="sherpa-onnx is not installed") as exc:
+        Transcriber(cfg)
+    assert f"--python {sys.version_info.major}.{sys.version_info.minor} ." in str(exc.value)

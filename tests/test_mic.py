@@ -19,14 +19,16 @@ def _cfg(backend="auto"):
 
 def test_pinned_backend_unavailable(monkeypatch):
     monkeypatch.setattr(mic, "backend_available", lambda name: False)
-    with pytest.raises(MicrophoneError, match="sounddevice"):
+    with pytest.raises(MicrophoneError, match="sounddevice") as exc:
         select_backend(_cfg("sounddevice"))
+    assert f"--python {sys.version_info.major}.{sys.version_info.minor}" in str(exc.value)
 
 
 def test_auto_without_backends(monkeypatch):
     monkeypatch.setattr(mic, "backend_available", lambda name: False)
-    with pytest.raises(MicrophoneError, match="No microphone capture backend"):
+    with pytest.raises(MicrophoneError, match="No microphone capture backend") as exc:
         select_backend(_cfg("auto"))
+    assert f"--python {sys.version_info.major}.{sys.version_info.minor}" in str(exc.value)
 
 
 def test_auto_picks_first_available(monkeypatch):
